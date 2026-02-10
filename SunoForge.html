@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunoForge - AI Music Prompt Builder</title>
+    <style>
+        :root {
+            --color-bg: #1a1a1a;
+            --color-surface: #252525;
+            --color-surface-hover: #2d2d2d;
+            --color-primary: #20b2aa;
+            --color-primary-hover: #1a9b94;
+            --color-text: #e8e8e8;
+            --color-text-dim: #a0a0a0;
+            --color-border: #3a3a3a;
+            --color-success: #4caf50;
+            --color-warning: #ff9800;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #5fd4cc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--color-text-dim);
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .label-hint {
+            color: var(--color-text-dim);
+            font-weight: 400;
+            font-size: 0.85rem;
+            margin-left: 5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .checkbox-item:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-primary);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-item.selected {
+            background: rgba(32, 178, 170, 0.15);
+            border-color: var(--color-primary);
+        }
+
+        .warning-box {
+            background: rgba(255, 152, 0, 0.1);
+            border: 1px solid var(--color-warning);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--color-warning);
+            display: none;
+        }
+
+        .warning-box.show {
+            display: block;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(32, 178, 170, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-surface-hover);
+            box-shadow: var(--shadow);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .output-section {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-box {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .output-label {
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.6;
+            color: var(--color-text);
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background: rgba(32, 178, 170, 0.2);
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(32, 178, 170, 0.3);
+        }
+
+        .copy-btn.copied {
+            background: var(--color-success);
+            border-color: var(--color-success);
+            color: white;
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: var(--color-primary);
+            color: var(--color-bg);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: help;
+            margin-left: 5px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-item:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-primary);
+        }
+
+        .radio-item input[type="radio"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .save-load-section {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        #savedPromptsSelect {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ SunoForge</h1>
+            <p class="subtitle">Professional Suno AI Prompt Builder</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Basic Info -->
+                <div class="section">
+                    <h2 class="section-title">📋 Basic Info</h2>
+                    
+                    <div class="form-group">
+                        <label>Song Title / Working Name</label>
+                        <input type="text" id="songTitle" placeholder="e.g., Midnight Confessions">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Purpose <span class="label-hint">(optional)</span></label>
+                        <select id="purpose">
+                            <option value="">Select purpose...</option>
+                            <option value="full">Full single (2-3 min)</option>
+                            <option value="hook">TikTok/Reels hook loop (30s)</option>
+                            <option value="demo">Demo for artist</option>
+                            <option value="background">Background music</option>
+                            <option value="instrumental">Instrumental track</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Content Rating</label>
+                        <select id="contentRating">
+                            <option value="clean">Clean / Radio-friendly</option>
+                            <option value="mild">Mild language okay</option>
+                            <option value="explicit">Fully explicit allowed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lyrics -->
+                <div class="section">
+                    <h2 class="section-title">✍️ Your Lyrics</h2>
+                    
+                    <div class="form-group">
+                        <label>Paste your raw lyrics here <span class="label-hint">(structure tags will be added automatically)</span></label>
+                        <textarea id="rawLyrics" placeholder="Paste your lyrics here...&#10;&#10;Don't worry about formatting - just paste the words and we'll handle the structure tags based on your choices below."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Song Structure</label>
+                        <select id="structure">
+                            <option value="standard">Standard (Intro → Verse → Chorus → Verse → Chorus → Bridge → Final Chorus → Outro)</option>
+                            <option value="simple">Simple (Intro → Verse → Chorus → Verse → Chorus → Outro)</option>
+                            <option value="hook">Hook Loop (Chorus only, 30s)</option>
+                            <option value="custom">Custom (I'll format it myself)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Which lines are your main hook/chorus?</label>
+                        <textarea id="chorusLines" rows="3" placeholder="Paste the lines that should be the chorus/hook"></textarea>
+                    </div>
+                </div>
+
+                <!-- Genre & Style -->
+                <div class="section">
+                    <h2 class="section-title">🎵 Genre & Style</h2>
+                    
+                    <div class="form-group">
+                        <label>Primary Genre <span class="label-hint">(choose ONE)</span></label>
+                        <select id="primaryGenre">
+                            <option value="">Select genre...</option>
+                            <option value="Pop">Pop</option>
+                            <option value="R&B">R&B / Soul</option>
+                            <option value="Hip Hop">Hip Hop / Rap</option>
+                            <option value="Rock">Rock</option>
+                            <option value="Indie">Indie / Alternative</option>
+                            <option value="EDM">EDM / Electronic</option>
+                            <option value="Country">Country</option>
+                            <option value="Jazz">Jazz</option>
+                            <option value="Blues">Blues</option>
+                            <option value="Folk">Folk / Acoustic</option>
+                            <option value="Metal">Metal</option>
+                            <option value="Punk">Punk</option>
+                            <option value="Reggae">Reggae / Dancehall</option>
+                            <option value="Latin">Latin / Reggaeton</option>
+                            <option value="Ambient">Ambient / Atmospheric</option>
+                            <option value="Lo-fi">Lo-fi</option>
+                            <option value="Synthwave">Synthwave / Retrowave</option>
+                            <option value="Trap">Trap</option>
+                            <option value="House">House</option>
+                            <option value="Techno">Techno</option>
+                            <option value="Dubstep">Dubstep</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Secondary Genre <span class="label-hint">(optional fusion)</span></label>
+                        <select id="secondaryGenre">
+                            <option value="">None</option>
+                            <option value="Neo-Soul">Neo-Soul</option>
+                            <option value="Trap">Trap</option>
+                            <option value="Boom Bap">Boom Bap</option>
+                            <option value="Indie Rock">Indie Rock</option>
+                            <option value="Synth-pop">Synth-pop</option>
+                            <option value="Dream Pop">Dream Pop</option>
+                            <option value="Grunge">Grunge</option>
+                            <option value="Post-Rock">Post-Rock</option>
+                            <option value="Shoegaze">Shoegaze</option>
+                            <option value="Chillwave">Chillwave</option>
+                            <option value="Future Bass">Future Bass</option>
+                            <option value="Drum and Bass">Drum and Bass</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Era / Time Period <span class="label-hint">(helps define the sound)</span></label>
+                        <select id="era">
+                            <option value="">Modern / Current</option>
+                            <option value="1950s">1950s</option>
+                            <option value="1960s">1960s</option>
+                            <option value="1970s">1970s</option>
+                            <option value="1980s">1980s</option>
+                            <option value="1990s">1990s</option>
+                            <option value="Early 2000s">Early 2000s</option>
+                            <option value="2010s">2010s</option>
+                            <option value="2020s">2020s</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Mood & Energy -->
+                <div class="section">
+                    <h2 class="section-title">💫 Mood & Energy</h2>
+                    
+                    <div class="form-group">
+                        <label>Core Mood <span class="label-hint">(choose 1-2)</span></label>
+                        <div class="checkbox-group" id="moodCheckboxes"></div>
+                        <div class="warning-box" id="moodWarning">⚠️ Pick only 1-2 compatible moods for best results</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Energy Level</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" name="energy" value="Low Energy" checked>
+                                <span>Low Energy / Chill / Ambient</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="energy" value="Medium Energy">
+                                <span>Medium Energy / Steady Groove</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="energy" value="High Energy">
+                                <span>High Energy / Driving / Intense</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Energy Arc</label>
+                        <select id="energyArc">
+                            <option value="steady">Steady throughout</option>
+                            <option value="build">Gradual build to climax</option>
+                            <option value="contrast">Soft verses, big chorus lift</option>
+                            <option value="peak">Peak early, maintain high</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vocals -->
+                <div class="section">
+                    <h2 class="section-title">🎤 Vocals</h2>
+                    
+                    <div class="form-group">
+                        <label>Lead Vocal Type</label>
+                        <select id="vocalType">
+                            <option value="Male Vocal">Male Vocal</option>
+                            <option value="Female Vocal">Female Vocal</option>
+                            <option value="Duet">Duet (Male + Female)</option>
+                            <option value="Choir">Choir / Group Vocals</option>
+                            <option value="Child Voice">Child Voice</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Vocal Style <span class="label-hint">(choose main style)</span></label>
+                        <div class="checkbox-group" id="vocalStyleCheckboxes"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Vocal Effects <span class="label-hint">(optional)</span></label>
+                        <div class="checkbox-group" id="vocalEffectsCheckboxes"></div>
+                    </div>
+                </div>
+
+                <!-- Instruments -->
+                <div class="section">
+                    <h2 class="section-title">🎸 Instruments</h2>
+                    
+                    <div class="form-group">
+                        <label>Key Instruments <span class="label-hint">(choose 2-4 max for clarity)</span></label>
+                        <div class="checkbox-group" id="instrumentCheckboxes"></div>
+                        <div class="warning-box" id="instrumentWarning">⚠️ More than 4 instruments can create muddy results. Keep it focused!</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Production Texture</label>
+                        <select id="productionTexture">
+                            <option value="">None specified</option>
+                            <option value="Clean">Clean / Polished</option>
+                            <option value="Lo-fi">Lo-fi / Vintage</option>
+                            <option value="Raw">Raw / Garage</option>
+                            <option value="Lush">Lush / Layered</option>
+                            <option value="Gritty">Gritty / Distorted</option>
+                            <option value="Warm">Warm / Analog</option>
+                            <option value="Bright">Bright / Crisp</option>
+                            <option value="Atmospheric">Atmospheric / Spacious</option>
+                            <option value="Punchy">Punchy / Compressed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tempo & Feel -->
+                <div class="section">
+                    <h2 class="section-title">⏱️ Tempo & Feel</h2>
+                    
+                    <div class="form-group">
+                        <label>Tempo</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" name="tempo" value="slow" checked>
+                                <span>Slow (60-80 BPM) - Ballad / Emotional</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="tempo" value="medium">
+                                <span>Medium (80-120 BPM) - Groove / Standard</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="tempo" value="fast">
+                                <span>Fast (120-140 BPM) - Energetic / Dance</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="tempo" value="veryfast">
+                                <span>Very Fast (140+ BPM) - Intense / EDM</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="tempo" value="custom">
+                                <span>Custom BPM (specify below)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group hidden" id="customBpmGroup">
+                        <label>Exact BPM</label>
+                        <input type="number" id="customBpm" min="40" max="200" placeholder="e.g., 128">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Groove / Feel <span class="label-hint">(optional)</span></label>
+                        <input type="text" id="groove" placeholder="e.g., half-time trap, 4-on-the-floor, boom bap, swingy">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="section">
+            <div class="button-group">
+                <button class="btn" onclick="generatePrompt()">⚡ Generate Suno Prompt</button>
+                <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+            </div>
+
+            <div class="save-load-section">
+                <input type="text" id="savePromptName" placeholder="Save this prompt as..." style="flex: 1;">
+                <button class="btn btn-secondary" onclick="savePrompt()">💾 Save</button>
+                <select id="savedPromptsSelect">
+                    <option value="">Load saved prompt...</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadPrompt()">📂 Load</button>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="output-section hidden fade-in" id="outputSection">
+            <h2 class="section-title">✨ Your Suno Prompt</h2>
+            
+            <div class="output-box">
+                <div class="output-label">
+                    Style Prompt (for Style field)
+                    <button class="copy-btn" onclick="copyToClipboard('styleOutput', this)">Copy</button>
+                </div>
+                <div class="output-content" id="styleOutput"></div>
+            </div>
+
+            <div class="output-box">
+                <div class="output-label">
+                    Formatted Lyrics (for Lyrics field)
+                    <button class="copy-btn" onclick="copyToClipboard('lyricsOutput', this)">Copy</button>
+                </div>
+                <div class="output-content" id="lyricsOutput"></div>
+            </div>
+
+            <div class="output-box">
+                <div class="output-label">
+                    Usage Notes
+                </div>
+                <div class="output-content" id="usageNotes"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const moods = [
+            'Uplifting', 'Melancholic', 'Dark', 'Joyful', 'Nostalgic', 'Romantic',
+            'Epic', 'Intimate', 'Playful', 'Aggressive', 'Dreamy', 'Peaceful',
+            'Bittersweet', 'Haunting', 'Ominous', 'Celebratory', 'Euphoric',
+            'Ethereal', 'Atmospheric', 'Defiant', 'Rebellious'
+        ];
+
+        const vocalStyles = [
+            'Rap', 'Spoken Word', 'Whisper', 'Belting', 'Falsetto', 'Crooning',
+            'Growl', 'Operatic', 'Harmonies', 'Airy', 'Breathy', 'Crisp', 
+            'Deep', 'Gritty', 'Smooth', 'Raspy', 'Soulful', 'Powerful', 
+            'Gentle', 'Emotional', 'Energetic'
+        ];
+
+        const vocalEffects = [
+            'AutoTune', 'Reverb', 'Delay', 'Vocoder', 'Distorted', 
+            'Echoing', 'Layered Harmonies', 'Stacked Vocals', 'Call and Response'
+        ];
+
+        const instruments = [
+            'Piano', 'Acoustic Guitar', 'Electric Guitar', '808s', 'Synth',
+            'Drums', 'Bass Guitar', 'Strings', 'Lead Synth', 'Pad',
+            'Saxophone', 'Trumpet', 'Violin', 'Cello', 'Flute',
+            'Organ', 'Rhodes', 'Wurlitzer', 'Harp', 'Banjo',
+            'Ukulele', 'Mandolin', 'Sitar', 'Tabla', 'Djembe',
+            'Hi-Hats', 'Kick Drum', 'Snare', 'Claps', 'Shaker',
+            'Tambourine', 'Cowbell', 'Maracas', 'Vocoder Synth',
+            'Arpeggiator', 'Sub Bass', 'Wobble Bass', 'Pluck Synth'
+        ];
+
+        function createCheckboxGroup(containerId, items, maxSelections = null) {
+            const container = document.getElementById(containerId);
+            items.forEach(item => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                label.innerHTML = `
+                    <input type="checkbox" value="${item}" onchange="handleCheckboxLimit('${containerId}', ${maxSelections})">
+                    <span>${item}</span>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function handleCheckboxLimit(containerId, maxSelections) {
+            if (!maxSelections) return;
+            
+            const container = document.getElementById(containerId);
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+            const checked = Array.from(checkboxes).filter(cb => cb.checked);
+            
+            checkboxes.forEach(cb => {
+                cb.closest('.checkbox-item').classList.toggle('selected', cb.checked);
+            });
+
+            if (containerId === 'moodCheckboxes') {
+                const warning = document.getElementById('moodWarning');
+                warning.classList.toggle('show', checked.length > 2);
+            }
+
+            if (containerId === 'instrumentCheckboxes') {
+                const warning = document.getElementById('instrumentWarning');
+                warning.classList.toggle('show', checked.length > 4);
+            }
+        }
+
+        createCheckboxGroup('moodCheckboxes', moods, 2);
+        createCheckboxGroup('vocalStyleCheckboxes', vocalStyles);
+        createCheckboxGroup('vocalEffectsCheckboxes', vocalEffects);
+        createCheckboxGroup('instrumentCheckboxes', instruments, 4);
+
+        document.querySelectorAll('input[name="tempo"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const customBpmGroup = document.getElementById('customBpmGroup');
+                customBpmGroup.classList.toggle('hidden', e.target.value !== 'custom');
+            });
+        });
+
+        function getSelectedCheckboxes(containerId) {
+            const container = document.getElementById(containerId);
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function getSelectedRadio(name) {
+            const radio = document.querySelector(`input[name="${name}"]:checked`);
+            return radio ? radio.value : '';
+        }
+
+        function formatLyrics(rawLyrics, structure, chorusLines) {
+            if (!rawLyrics.trim()) return '';
+            
+            if (structure === 'custom') {
+                return rawLyrics;
+            }
+
+            const lines = rawLyrics.split('\n').filter(line => line.trim());
+            let formatted = '';
+
+            if (structure === 'hook') {
+                formatted = '[Hook]\n' + (chorusLines || lines.join('\n'));
+            } else if (structure === 'simple') {
+                formatted = '[Intro]\n\n[Verse 1]\n';
+                const halfPoint = Math.floor(lines.length / 2);
+                formatted += lines.slice(0, halfPoint).join('\n');
+                formatted += '\n\n[Chorus]\n' + (chorusLines || 'Hook goes here');
+                formatted += '\n\n[Verse 2]\n';
+                formatted += lines.slice(halfPoint).join('\n');
+                formatted += '\n\n[Chorus]\n' + (chorusLines || 'Hook goes here');
+                formatted += '\n\n[Outro]';
+            } else {
+                formatted = '[Intro]\n\n[Verse 1]\n';
+                const thirdPoint = Math.floor(lines.length / 3);
+                formatted += lines.slice(0, thirdPoint).join('\n');
+                formatted += '\n\n[Pre-Chorus]\n(Build up here)';
+                formatted += '\n\n[Chorus]\n' + (chorusLines || 'Hook goes here');
+                formatted += '\n\n[Verse 2]\n';
+                formatted += lines.slice(thirdPoint, thirdPoint * 2).join('\n');
+                formatted += '\n\n[Pre-Chorus]\n(Build up here)';
+                formatted += '\n\n[Chorus]\n' + (chorusLines || 'Hook goes here');
+                formatted += '\n\n[Bridge]\n';
+                formatted += lines.slice(thirdPoint * 2).join('\n');
+                formatted += '\n\n[Final Chorus]\n' + (chorusLines || 'Hook goes here');
+                formatted += '\n\n[Outro]';
+            }
+
+            return formatted;
+        }
+
+        function generatePrompt() {
+            const songTitle = document.getElementById('songTitle').value;
+            const primaryGenre = document.getElementById('primaryGenre').value;
+            const secondaryGenre = document.getElementById('secondaryGenre').value;
+            const era = document.getElementById('era').value;
+            const moods = getSelectedCheckboxes('moodCheckboxes');
+            const energy = getSelectedRadio('energy');
+            const vocalType = document.getElementById('vocalType').value;
+            const vocalStyles = getSelectedCheckboxes('vocalStyleCheckboxes');
+            const vocalEffects = getSelectedCheckboxes('vocalEffectsCheckboxes');
+            const instruments = getSelectedCheckboxes('instrumentCheckboxes');
+            const productionTexture = document.getElementById('productionTexture').value;
+            const tempoType = getSelectedRadio('tempo');
+            const customBpm = document.getElementById('customBpm').value;
+            const groove = document.getElementById('groove').value;
+            const rawLyrics = document.getElementById('rawLyrics').value;
+            const structure = document.getElementById('structure').value;
+            const chorusLines = document.getElementById('chorusLines').value;
+
+            if (!primaryGenre) {
+                alert('Please select a primary genre!');
+                return;
+            }
+
+            let stylePrompt = '';
+            
+            if (primaryGenre) stylePrompt += primaryGenre;
+            if (secondaryGenre) stylePrompt += ' ' + secondaryGenre;
+            if (era) stylePrompt += ', ' + era + ' inspired';
+            
+            if (tempoType === 'custom' && customBpm) {
+                stylePrompt += ', ' + customBpm + ' BPM';
+            } else if (tempoType === 'slow') {
+                stylePrompt += ', slow tempo';
+            } else if (tempoType === 'medium') {
+                stylePrompt += ', medium tempo';
+            } else if (tempoType === 'fast') {
+                stylePrompt += ', fast tempo';
+            } else if (tempoType === 'veryfast') {
+                stylePrompt += ', very fast tempo';
+            }
+
+            if (instruments.length > 0) {
+                stylePrompt += ', ' + instruments.slice(0, 4).join(', ').toLowerCase();
+            }
+
+            if (vocalType) {
+                stylePrompt += ', ' + vocalType.toLowerCase();
+            }
+
+            if (vocalStyles.length > 0) {
+                stylePrompt += ', ' + vocalStyles.slice(0, 2).join(' ').toLowerCase() + ' delivery';
+            }
+
+            if (vocalEffects.length > 0) {
+                stylePrompt += ', ' + vocalEffects.join(', ').toLowerCase();
+            }
+
+            if (productionTexture) {
+                stylePrompt += ', ' + productionTexture.toLowerCase() + ' production';
+            }
+
+            if (moods.length > 0) {
+                stylePrompt += ', ' + moods.join(' ').toLowerCase() + ' atmosphere';
+            }
+
+            if (energy) {
+                stylePrompt += ', ' + energy.toLowerCase();
+            }
+
+            if (groove) {
+                stylePrompt += ', ' + groove + ' feel';
+            }
+
+            const formattedLyrics = formatLyrics(rawLyrics, structure, chorusLines);
+
+            document.getElementById('styleOutput').textContent = stylePrompt;
+            document.getElementById('lyricsOutput').textContent = formattedLyrics || '(Paste your lyrics above to generate formatted output)';
+            
+            let notes = '1. Copy the Style Prompt into Suno\'s "Style of Music" field\n';
+            notes += '2. Copy the Formatted Lyrics into Suno\'s "Lyrics" field\n';
+            notes += '3. Use Custom Mode for best results\n';
+            if (instruments.length > 4) {
+                notes += '\n⚠️ Note: You selected more than 4 instruments. Consider reducing for clearer results.';
+            }
+            if (moods.length > 2) {
+                notes += '\n⚠️ Note: You selected more than 2 moods. This may create conflicting results.';
+            }
+            
+            document.getElementById('usageNotes').textContent = notes;
+            document.getElementById('outputSection').classList.remove('hidden');
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard(elementId, button) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function resetForm() {
+            if (confirm('Reset all fields? This will clear your current work.')) {
+                document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => {
+                    input.value = '';
+                });
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                    cb.closest('.checkbox-item').classList.remove('selected');
+                });
+                document.querySelectorAll('select').forEach(select => {
+                    select.selectedIndex = 0;
+                });
+                document.querySelectorAll('input[type="radio"]').forEach((radio, index) => {
+                    radio.checked = index === 0;
+                });
+                document.getElementById('outputSection').classList.add('hidden');
+                document.querySelectorAll('.warning-box').forEach(w => w.classList.remove('show'));
+            }
+        }
+
+        function savePrompt() {
+            const name = document.getElementById('savePromptName').value.trim();
+            if (!name) {
+                alert('Please enter a name for this prompt');
+                return;
+            }
+
+            const formData = {
+                songTitle: document.getElementById('songTitle').value,
+                purpose: document.getElementById('purpose').value,
+                contentRating: document.getElementById('contentRating').value,
+                rawLyrics: document.getElementById('rawLyrics').value,
+                structure: document.getElementById('structure').value,
+                chorusLines: document.getElementById('chorusLines').value,
+                primaryGenre: document.getElementById('primaryGenre').value,
+                secondaryGenre: document.getElementById('secondaryGenre').value,
+                era: document.getElementById('era').value,
+                moods: getSelectedCheckboxes('moodCheckboxes'),
+                energy: getSelectedRadio('energy'),
+                energyArc: document.getElementById('energyArc').value,
+                vocalType: document.getElementById('vocalType').value,
+                vocalStyles: getSelectedCheckboxes('vocalStyleCheckboxes'),
+                vocalEffects: getSelectedCheckboxes('vocalEffectsCheckboxes'),
+                instruments: getSelectedCheckboxes('instrumentCheckboxes'),
+                productionTexture: document.getElementById('productionTexture').value,
+                tempo: getSelectedRadio('tempo'),
+                customBpm: document.getElementById('customBpm').value,
+                groove: document.getElementById('groove').value
+            };
+
+            const saved = JSON.parse(localStorage.getItem('sunoPrompts') || '{}');
+            saved[name] = formData;
+            localStorage.setItem('sunoPrompts', JSON.stringify(saved));
+            
+            updateSavedPromptsList();
+            document.getElementById('savePromptName').value = '';
+            alert('Prompt saved successfully!');
+        }
+
+        function loadPrompt() {
+            const select = document.getElementById('savedPromptsSelect');
+            const name = select.value;
+            if (!name) return;
+
+            const saved = JSON.parse(localStorage.getItem('sunoPrompts') || '{}');
+            const data = saved[name];
+            if (!data) return;
+
+            document.getElementById('songTitle').value = data.songTitle || '';
+            document.getElementById('purpose').value = data.purpose || '';
+            document.getElementById('contentRating').value = data.contentRating || 'clean';
+            document.getElementById('rawLyrics').value = data.rawLyrics || '';
+            document.getElementById('structure').value = data.structure || 'standard';
+            document.getElementById('chorusLines').value = data.chorusLines || '';
+            document.getElementById('primaryGenre').value = data.primaryGenre || '';
+            document.getElementById('secondaryGenre').value = data.secondaryGenre || '';
+            document.getElementById('era').value = data.era || '';
+            document.getElementById('energyArc').value = data.energyArc || 'steady';
+            document.getElementById('vocalType').value = data.vocalType || 'Male Vocal';
+            document.getElementById('productionTexture').value = data.productionTexture || '';
+            document.getElementById('customBpm').value = data.customBpm || '';
+            document.getElementById('groove').value = data.groove || '';
+
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.closest('.checkbox-item').classList.remove('selected');
+            });
+
+            ['moodCheckboxes', 'vocalStyleCheckboxes', 'vocalEffectsCheckboxes', 'instrumentCheckboxes'].forEach(id => {
+                const container = document.getElementById(id);
+                const key = id.replace('Checkboxes', 's');
+                const values = data[key] || [];
+                values.forEach(value => {
+                    const checkbox = container.querySelector(`input[value="${value}"]`);
+                    if (checkbox) {
+                        checkbox.checked = true;
+                        checkbox.closest('.checkbox-item').classList.add('selected');
+                    }
+                });
+            });
+
+            document.querySelectorAll('input[name="energy"]').forEach(radio => {
+                radio.checked = radio.value === data.energy;
+            });
+
+            document.querySelectorAll('input[name="tempo"]').forEach(radio => {
+                radio.checked = radio.value === data.tempo;
+            });
+
+            const customBpmGroup = document.getElementById('customBpmGroup');
+            customBpmGroup.classList.toggle('hidden', data.tempo !== 'custom');
+
+            alert('Prompt loaded successfully!');
+        }
+
+        function updateSavedPromptsList() {
+            const select = document.getElementById('savedPromptsSelect');
+            const saved = JSON.parse(localStorage.getItem('sunoPrompts') || '{}');
+            
+            select.innerHTML = '<option value="">Load saved prompt...</option>';
+            Object.keys(saved).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+
+        updateSavedPromptsList();
+    </script>
+</body>
+</html>
